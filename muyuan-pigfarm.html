@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牧原猪场数字化生产管理平台 · 原型</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --light:#9ca3af;
+    --line:#e5e7eb;
+    --bg:#f6f7f9;
+    --card:#ffffff;
+    --brand:#0f766e;
+    --brand-soft:#e8f4f1;
+    --side:#123138;
+    --side-2:#0d2429;
+    --ok:#15803d;
+    --ok-soft:#e7f5ec;
+    --warn:#b45309;
+    --warn-soft:#fdf3e3;
+    --danger:#b91c1c;
+    --danger-soft:#fdeaea;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    font-size:14px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{display:flex;min-height:100vh}
+
+  /* 侧边栏 */
+  .sidebar{
+    width:216px;
+    flex:0 0 216px;
+    background:linear-gradient(180deg,var(--side) 0%,var(--side-2) 100%);
+    color:#cfd9da;
+    display:flex;
+    flex-direction:column;
+    position:sticky;
+    top:0;
+    height:100vh;
+  }
+  .brand{padding:20px 20px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .brand-name{display:block;color:#fff;font-size:15px;font-weight:700;letter-spacing:.5px}
+  .brand-sub{display:block;color:#7f9598;font-size:11px;margin-top:5px;letter-spacing:1px}
+  .nav{padding:12px 10px;flex:1;overflow:auto}
+  .nav-group{display:block;color:#63797c;font-size:11px;padding:12px 10px 6px;letter-spacing:1px}
+  .nav a{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 12px;border-radius:6px;
+    color:#cfd9da;text-decoration:none;font-size:13px;margin-bottom:2px;
+    transition:background .15s,color .15s;
+  }
+  .nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+  .nav a.active{background:var(--brand);color:#fff;font-weight:500}
+  .nav-dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55}
+  .side-foot{padding:14px 18px;border-top:1px solid rgba(255,255,255,.07);color:#5d7275;font-size:11px;line-height:1.7}
+
+  /* 主区 */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:#fff;border-bottom:1px solid var(--line);
+    height:56px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 24px;
+  }
+  .crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .crumb b{color:var(--ink);font-weight:500}
+  .topbar-right{display:flex;align-items:center;gap:14px}
+  .env-tag{
+    background:var(--brand-soft);color:var(--brand);
+    font-size:11px;padding:3px 8px;border-radius:4px;
+  }
+  .avatar{
+    width:28px;height:28px;border-radius:50%;
+    background:var(--brand);color:#fff;font-size:12px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .user{font-size:13px;color:var(--muted)}
+
+  .content{padding:20px 24px 40px;max-width:1440px;width:100%}
+
+  /* 页头 */
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px;gap:16px;flex-wrap:wrap}
+  .page-title{font-size:19px;font-weight:700;letter-spacing:.3px}
+  .page-desc{font-size:12px;color:var(--muted);margin-top:6px}
+  .page-actions{display:flex;gap:8px}
+
+  /* 按钮 */
+  .btn{
+    display:inline-flex;align-items:center;gap:6px;
+    height:32px;padding:0 14px;border-radius:5px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);
+    font-size:13px;cursor:pointer;font-family:inherit;
+    transition:all .15s;
+  }
+  .btn:hover{border-color:#c9cfd6;background:#fafafa}
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn-primary:hover{background:#0c6660;border-color:#0c6660}
+  .btn-ghost{background:transparent}
+
+  /* 卡片 */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+  .card-head{
+    padding:14px 16px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .card-title{font-size:14px;font-weight:600}
+  .card-sub{font-size:12px;color:var(--light);font-weight:400;margin-left:8px}
+  .card-body{padding:16px}
+  .link{font-size:12px;color:var(--brand);text-decoration:none}
+  .link:hover{text-decoration:underline}
+
+  /* KPI */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:8px;padding:16px 16px 14px;position:relative}
+  .kpi-label{font-size:12px;color:var(--muted);display:block;margin-bottom:10px}
+  .kpi-value{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1}
+  .kpi-unit{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+  .kpi-foot{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px}
+  .delta-up{color:var(--danger)}
+  .delta-down{color:var(--ok)}
+  .delta-flat{color:var(--muted)}
+  .kpi-note{color:var(--light)}
+  .kpi-line{position:absolute;left:0;top:16px;width:3px;height:26px;border-radius:0 3px 3px 0;background:var(--brand)}
+
+  /* 双列 */
+  .cols{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;margin-bottom:16px}
+
+  /* 图表 */
+  .chart-wrap{padding:8px 4px 0}
+  .bar-chart{width:100%;height:auto;display:block}
+  .chart-legend{display:flex;gap:16px;padding:10px 4px 0;font-size:12px;color:var(--muted)}
+  .lg{display:flex;align-items:center;gap:6px}
+  .lg i{width:8px;height:8px;border-radius:2px;display:block}
+
+  /* 待办 */
+  .todo{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px dashed var(--line)}
+  .todo:last-child{border-bottom:none;padding-bottom:0}
+  .todo:first-child{padding-top:0}
+  .todo-ico{width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;flex:0 0 22px;margin-top:1px}
+  .ico-warn{background:var(--warn-soft);color:var(--warn)}
+  .ico-danger{background:var(--danger-soft);color:var(--danger)}
+  .ico-ok{background:var(--ok-soft);color:var(--ok)}
+  .todo-main{flex:1;min-width:0}
+  .todo-t{font-size:13px;display:block;line-height:1.4}
+  .todo-s{font-size:11.5px;color:var(--light);display:block;margin-top:3px}
+  .todo-time{font-size:11px;color:var(--light);flex:0 0 auto}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse}
+  th{
+    text-align:left;font-size:12px;font-weight:500;color:var(--muted);
+    background:#fafbfc;padding:10px 14px;border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  td{padding:12px 14px;border-bottom:1px solid #f1f3f5;font-size:13px;vertical-align:middle}
+  tbody tr:hover{background:#fbfcfd}
+  tbody tr:last-child td{border-bottom:none}
+  .t-num{font-variant-numeric:tabular-nums}
+  .t-muted{color:var(--light);font-size:12px}
+  .t-strong{font-weight:500}
+
+  .tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:12px;white-space:nowrap}
+  .tag-ok{background:var(--ok-soft);color:var(--ok)}
+  .tag-warn{background:var(--warn-soft);color:var(--warn)}
+  .tag-danger{background:var(--danger-soft);color:var(--danger)}
+  .tag-plain{background:#f2f4f6;color:var(--muted)}
+  .tag-brand{background:var(--brand-soft);color:var(--brand)}
+  .dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:1px}
+
+  .op{color:var(--brand);font-size:12.5px;text-decoration:none;margin-right:12px;white-space:nowrap}
+  .op:hover{text-decoration:underline}
+
+  /* 筛选条 */
+  .filter{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;padding:14px 16px;border-bottom:1px solid var(--line);background:#fff}
+  .field-inline{display:flex;flex-direction:column;gap:6px}
+  .field-inline label{font-size:12px;color:var(--muted)}
+  select,input[type="text"],input[type="date"],input[type="number"],textarea{
+    font-family:inherit;font-size:13px;color:var(--ink);
+    border:1px solid var(--line);border-radius:5px;background:#fff;
+    padding:0 10px;height:32px;outline:none;
+    transition:border-color .15s,box-shadow .15s;
+    min-width:150px;
+  }
+  textarea{height:auto;padding:8px 10px;min-height:70px;resize:vertical;line-height:1.6}
+  select:focus,input:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(15,118,110,.08)}
+  input::placeholder,textarea::placeholder{color:#b8bfc7}
+
+  /* 表单 */
+  .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
+  .field{display:flex;flex-direction:column;gap:7px}
+  .field.full{grid-column:1 / -1}
+  .field label{font-size:13px;color:var(--ink)}
+  .req{color:var(--danger);margin-left:2px}
+  .hint{font-size:11.5px;color:var(--light);line-height:1.5}
+  .field input,.field select{width:100%;height:36px}
+  .field textarea{width:100%}
+  .radio-row{display:flex;gap:18px;align-items:center;height:36px}
+  .radio-row label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);cursor:pointer}
+  .radio-row input{width:14px;height:14px;accent-color:var(--brand);min-width:0}
+  .form-foot{
+    display:flex;justify-content:flex-end;gap:10px;
+    padding:16px;border-top:1px solid var(--line);margin-top:4px;
+  }
+  .form-section{padding:18px 16px;border-bottom:1px solid var(--line)}
+  .form-section:last-of-type{border-bottom:none}
+  .sec-title{font-size:13px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+  .sec-title::before{content:"";width:3px;height:13px;background:var(--brand);border-radius:2px;display:block}
+
+  .rule-list{list-style:none}
+  .rule-list li{padding:10px 0;border-bottom:1px dashed var(--line);font-size:12.5px;color:var(--muted);line-height:1.6;display:flex;gap:8px}
+  .rule-list li:last-child{border-bottom:none}
+  .rule-list b{color:var(--ink);font-weight:500;flex:0 0 auto}
+  .rule-idx{color:var(--brand);font-weight:600;flex:0 0 14px}
+
+  /* 分页 */
+  .pager{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:12px;color:var(--muted);border-top:1px solid var(--line)}
+  .pages{display:flex;gap:4px}
+  .pg{min-width:28px;height:28px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;color:var(--ink);font-family:inherit}
+  .pg.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  /* 提示 */
+  .notice{
+    display:flex;gap:8px;align-items:flex-start;
+    background:var(--brand-soft);border:1px solid #cfe6e1;color:#0b5c56;
+    border-radius:6px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:16px;
+  }
+  .notice strong{font-weight:600}
+  .proto-note{font-size:11.5px;color:var(--light);margin-top:14px;text-align:center}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;top:74px;transform:translate(-50%,-14px);
+    background:#123138;color:#fff;font-size:13px;padding:10px 18px;border-radius:6px;
+    opacity:0;pointer-events:none;transition:all .22s;z-index:99;
+    box-shadow:0 8px 24px rgba(0,0,0,.18);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1180px){
+    .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cols{grid-template-columns:1fr}
+  }
+  @media (max-width:860px){
+    .sidebar{display:none}
+    .form-grid{grid-template-columns:1fr}
+    .content{padding:16px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-name">牧原生产数字化</span>
+      <span class="brand-sub">PRODUCTION PLATFORM</span>
+    </div>
+    <nav class="nav" id="nav">
+      <span class="nav-group">生产管理</span>
+      <a href="#dashboard" data-view="dashboard"><i class="nav-dot"></i><span>生产驾驶舱</span></a>
+      <a href="#register" data-view="register"><i class="nav-dot"></i><span>存栏登记</span></a>
+      <a href="#alarm" data-view="alarm"><i class="nav-dot"></i><span>异常告警</span></a>
+      <a href="#batch" data-view="batch"><i class="nav-dot"></i><span>批次台账</span></a>
+      <span class="nav-group">基础配置</span>
+      <a href="#dashboard" data-view="dashboard"><i class="nav-dot"></i><span>场区管理</span></a>
+      <a href="#dashboard" data-view="dashboard"><i class="nav-dot"></i><span>角色权限</span></a>
+    </nav>
+    <div class="side-foot">原型示意版 · 数据为示例<br>v1.0 / 产品经理面试作品</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb"><span>生产管理</span><span>/</span><b>生产驾驶舱</b></div>
+      <div class="topbar-right">
+        <span class="env-tag">演示环境</span>
+        <span class="user">张岩巧 · 生产部</span>
+        <span class="avatar">张</span>
+      </div>
+    </header>
+    <div class="content" id="view"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 通用 ===== */
+const crumbMap = {
+  dashboard:['生产管理','生产驾驶舱'],
+  register:['生产管理','存栏登记'],
+  alarm:['生产管理','异常告警'],
+  batch:['生产管理','批次台账']
+};
+
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__t);
+  window.__t = setTimeout(()=>el.classList.remove('show'), 1800);
+}
+
+/* ===== 视图：生产驾驶舱 ===== */
+function viewDashboard(){
+  const kpis = [
+    {label:'存栏总量', value:'128,460', unit:'头', delta:'+2.3%', dir:'up', note:'较上周'},
+    {label:'今日分娩', value:'86', unit:'窝', delta:'+7', dir:'up', note:'较昨日'},
+    {label:'近 7 日死淘率', value:'1.82', unit:'%', delta:'-0.31pt', dir:'down', note:'较上周'},
+    {label:'全场料肉比', value:'2.62', unit:'', delta:'-0.04', dir:'down', note:'较上月'}
+  ];
+  const kpiHtml = kpis.map(k=>`
+    <div class="kpi">
+      <span class="kpi-line"></span>
+      <span class="kpi-label">${k.label}</span>
+      <div><span class="kpi-value">${k.value}</span><span class="kpi-unit">${k.unit}</span></div>
+      <div class="kpi-foot">
+        <span class="${k.dir==='up'?'delta-up':'delta-down'}">${k.delta}</span>
+        <span class="kpi-note">${k.note}</span>
+      </div>
+    </div>`).join('');
+
+  // 柱状图数据
+  const bars = [
+    {name:'一场', v:32, p:88},
+    {name:'二场', v:28, p:76},
+    {name:'三场', v:24, p:65},
+    {name:'五场', v:19, p:52},
+    {name:'七场', v:15, p:41},
+    {name:'九场', v:9,  p:25}
+  ];
+  const maxH = 150;
+  const barSvg = bars.map((b,i)=>{
+    const w = 34, gap = 46, x = 56 + i*(w+gap);
+    const h = Math.round(maxH * b.p/100);
+    const y = 178 - h;
+    return `
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#0f766e" opacity="${0.94 - i*0.09}"></rect>
+      <text x="${x+w/2}" y="${y-9}" text-anchor="middle" font-size="11.5" fill="#4b5563">${b.v}万</text>
+      <text x="${x+w/2}" y="198" text-anchor="middle" font-size="12" fill="#6b7280">${b.name}</text>`;
+  }).join('');
+
+  const todos = [
+    {ico:'危', cls:'ico-danger', t:'三场 12 号舍温度连续 3 小时超阈值', s:'环境告警 · 设备在线', time:'10:12'},
+    {ico:'警', cls:'ico-warn', t:'二场 存栏数据与台账差异 1.6%', s:'数据校验 · 待场长确认', time:'09:40'},
+    {ico:'销', cls:'ico-warn', t:'7 条死淘记录超过 24 小时未复核', s:'待办 · 生产部', time:'09:05'},
+    {ico:'审', cls:'ico-ok', t:'五场 本周饲喂记录已全部提交', s:'合规检查通过', time:'08:30'}
+  ];
+  const todoHtml = todos.map(t=>`
+    <div class="todo">
+      <span class="todo-ico ${t.cls}">${t.ico}</span>
+      <div class="todo-main">
+        <span class="todo-t">${t.t}</span>
+        <span class="todo-s">${t.s}</span>
+      </div>
+      <span class="todo-time">${t.time}</span>
+    </div>`).join('');
+
+  const alarms = [
+    ['三场 12 号舍','环境温度','28.6 ℃ / 阈值 26 ℃','高','未处理','10:12'],
+    ['二场 3 号舍','饮水量','周环比 -18%','中','处理中','09:48'],
+    ['七场 1 号舍','死淘异常','单日死淘 14 头','高','未处理','09:20'],
+    ['五场 6 号舍','存栏差异','台账差 32 头','中','已处理','08:55']
+  ];
+  const alarmHtml = alarms.map(a=>{
+    const levelCls = a[3]==='高' ? 'tag-danger' : 'tag-warn';
+    const stCls = a[4]==='未处理' ? 'tag-danger' : (a[4]==='处理中' ? 'tag-warn' : 'tag-ok');
+    return `<tr>
+      <td><span class="t-strong">${a[0]}</span></td>
+      <td><span>${a[1]}</span></td>
+      <td><span class="t-num">${a[2]}</span></td>
+      <td><span class="tag ${levelCls}">${a[3]}</span></td>
+      <td><span class="tag ${stCls}">${a[4]}</span></td>
+      <td><span class="t-muted">${a[5]}</span></td>
+      <td><a class="op" href="#alarm">处理</a></td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="page-head">
+    <div>
+      <div class="page-title">生产驾驶舱</div>
+      <div class="page-desc">数据更新至 2026-12-18 10:20 · 覆盖 6 个场区、142 栋舍</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn" onclick="toast('已导出今日生产日报（示例）')">导出日报</button>
+      <button class="btn btn-primary" onclick="toast('已切换至本月视图（示例）')">本月视图</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">${kpiHtml}</div>
+
+  <div class="cols">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">各场区存栏分布<span class="card-sub">单位：万头</span></span>
+        <a class="link" href="#batch">查看明细</a>
+      </div>
+      <div class="card-body chart-wrap">
+        <svg class="bar-chart" viewBox="0 0 470 210" role="img" aria-label="各场区存栏柱状图">
+          <line x1="40" y1="178" x2="452" y2="178" stroke="#e5e7eb" stroke-width="1"></line>
+          <line x1="40" y1="128" x2="452" y2="128" stroke="#f1f3f5" stroke-width="1"></line>
+          <line x1="40" y1="78" x2="452" y2="78" stroke="#f1f3f5" stroke-width="1"></line>
+          <text x="34" y="182" text-anchor="end" font-size="11" fill="#9ca3af">0</text>
+          <text x="34" y="132" text-anchor="end" font-size="11" fill="#9ca3af">20</text>
+          <text x="34" y="82" text-anchor="end" font-size="11" fill="#9ca3af">40</text>
+          ${barSvg}
+        </svg>
+        <div class="chart-legend">
+          <span class="lg"><i style="background:#0f766e"></i>当前存栏</span>
+          <span class="lg"><i style="background:#d1d5db"></i>上周存栏</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">待处理事项</span>
+        <span class="tag tag-danger"><span class="dot" style="background:#b91c1c"></span>2 项高风险</span>
+      </div>
+      <div class="card-body">${todoHtml}</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <span class="card-title">异常告警<span class="card-sub">近 24 小时</span></span>
+      <a class="link" href="#alarm">查看全部 26 条</a>
+    </div>
+    <table>
+      <thead><tr>
+        <th>场区 / 舍号</th><th>告警类型</th><th>告警内容</th><th>等级</th><th>状态</th><th>时间</th><th>操作</th>
+      </tr></thead>
+      <tbody>${alarmHtml}</tbody>
+    </table>
+  </div>
+
+  <div class="proto-note">页面数据均为示例，用于演示信息层级与交互逻辑</div>`;
+}
+
+/* ===== 视图：存栏登记 ===== */
+function viewRegister(){
+  return `
+  <div class="page-head">
+    <div>
+      <div class="page-title">存栏登记</div>
+      <div class="page-desc">按舍登记当日存栏，提交后自动进入批次台账并参与日报统计</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn" onclick="toast('已打开历史登记记录（示例）')">历史记录</button>
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>提示：</strong><span>提交前请核对舍号与数量。数量与上一日差异超过 5% 时，需填写差异原因，否则无法提交。</span>
+  </div>
+
+  <div class="cols" style="grid-template-columns:1.6fr 1fr">
+    <div class="card">
+      <div class="form-section">
+        <div class="sec-title">基础信息</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>场区<span class="req">*</span></label>
+            <select id="f_farm">
+              <option value="">请选择场区</option>
+              <option>一场</option><option>二场</option><option>三场</option>
+              <option>五场</option><option>七场</option><option>九场</option>
+            </select>
+            <span class="hint">仅显示当前账号有权限的场区</span>
+          </div>
+          <div class="field">
+            <label>舍号<span class="req">*</span></label>
+            <select id="f_house">
+              <option value="">请先选择场区</option>
+            </select>
+            <span class="hint">联动场区，选项为空表示该场暂无舍位</span>
+          </div>
+          <div class="field">
+            <label>登记日期<span class="req">*</span></label>
+            <input type="date" id="f_date" value="2026-12-18">
+            <span class="hint">不允许选择未来日期</span>
+          </div>
+          <div class="field">
+            <label>登记人</label>
+            <input type="text" value="张岩巧" readonly>
+            <span class="hint">取当前登录账号，不可修改</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="sec-title">存栏数据</div>
+        <div class="form-grid">
+          <div class="field">
+            <label>猪只阶段<span class="req">*</span></label>
+            <div class="radio-row">
+              <label><input type="radio" name="stage" checked><span>仔猪</span></label>
+              <label><input type="radio" name="stage"><span>保育</span></label>
+              <label><input type="radio" name="stage"><span>育肥</span></label>
+              <label><input type="radio" name="stage"><span>种猪</span></label>
+            </div>
+          </div>
+          <div class="field">
+            <label>当前存栏头数<span class="req">*</span></label>
+            <input type="number" id="f_num" placeholder="请输入整数，如 1280" min="0">
+            <span class="hint">正整数；与昨日差异超 5% 触发原因必填</span>
+          </div>
+          <div class="field">
+            <label>当日死淘头数</label>
+            <input type="number" placeholder="无则填 0" min="0">
+            <span class="hint">大于 0 时需同步提交死淘原因</span>
+          </div>
+          <div class="field">
+            <label>死淘原因</label>
+            <select>
+              <option>不涉及</option>
+              <option>疾病</option>
+              <option>压死</option>
+              <option>弱仔淘汰</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>差异说明</label>
+            <textarea placeholder="若存栏与昨日差异超过 5%，请说明转群、销售、死淘等具体原因"></textarea>
+            <span class="hint">最多 200 字，将同步至批次台账备注</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-foot">
+        <button class="btn" onclick="toast('已保存为草稿')">保存草稿</button>
+        <button class="btn" onclick="toast('已重置表单')">重置</button>
+        <button class="btn btn-primary" onclick="submitForm()">提交登记</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span class="card-title">字段与校验规则</span></div>
+      <div class="card-body">
+        <ul class="rule-list">
+          <li><span class="rule-idx">1</span><div><b>必填校验</b><br>场区、舍号、日期、阶段、存栏头数为必填，缺失时提交按钮不响应并标红提示。</div></li>
+          <li><span class="rule-idx">2</span><div><b>联动规则</b><br>舍号随场区联动；无舍位时提示“请联系场长配置舍位”。</div></li>
+          <li><span class="rule-idx">3</span><div><b>业务校验</b><br>存栏头数需为正整数；差异超 5% 时差异说明必填。</div></li>
+          <li><span class="rule-idx">4</span><div><b>权限规则</b><br>饲养员仅可登记本舍；场长可登记并审核本场；生产部可查看全部。</div></li>
+          <li><span class="rule-idx">5</span><div><b>重复提交</b><br>同场区同舍同日期仅允许一条有效记录，重复提交给出覆盖确认。</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="proto-note">表单页原型：字段说明与校验规则同步标注，便于开发与测试对齐</div>`;
+}
+
+/* ===== 视图：异常告警 ===== */
+function viewAlarm(){
+  const rows = [
+    ['AL-20261218-014','三场 12 号舍','环境温度','舍内温度 28.6℃，高于阈值 26℃','高','未处理','张岩巧','10:12'],
+    ['AL-20261218-013','七场 1 号舍','死淘异常','单日死淘 14 头，超日均 3 倍','高','未处理','系统','09:20'],
+    ['AL-20261218-011','二场 3 号舍','饮水量','周环比下降 18%','中','处理中','李场长','09:48'],
+    ['AL-20261218-009','五场 6 号舍','存栏差异','台账与系统差 32 头','中','已处理','王场长','08:55'],
+    ['AL-20261218-007','一场 4 号舍','饲喂记录','昨日饲喂记录缺失 2 次','低','已处理','系统','08:10'],
+    ['AL-20261217-032','九场 2 号舍','环境湿度','湿度 88%，长期高湿','中','已处理','赵场长','昨日 21:36']
+  ];
+  const body = rows.map(r=>{
+    const lvCls = r[4]==='高'?'tag-danger':(r[4]==='中'?'tag-warn':'tag-plain');
+    const stCls = r[5]==='未处理'?'tag-danger':(r[5]==='处理中'?'tag-warn':'tag-ok');
+    return `<tr>
+      <td><span class="t-num t-muted">${r[0]}</span></td>
+      <td><span class="t-strong">${r[1]}</span></td>
+      <td><span class="tag tag-brand">${r[2]}</span></td>
+      <td><span>${r[3]}</span></td>
+      <td><span class="tag ${lvCls}">${r[4]}</span></td>
+      <td><span class="tag ${stCls}">${r[5]}</span></td>
+      <td><span class="t-muted">${r[6]}</span></td>
+      <td><span class="t-muted">${r[7]}</span></td>
+      <td><a class="op" href="javascript:void(0)" onclick="toast('打开告警详情与处置记录')">详情</a><a class="op" href="javascript:void(0)" onclick="toast('已标记为处理中')">处置</a></td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="page-head">
+    <div>
+      <div class="page-title">异常告警</div>
+      <div class="page-desc">环境、生产、数据三类告警统一归口，需在 24 小时内闭环</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn" onclick="toast('已批量指派至场长（示例）')">批量指派</button>
+      <button class="btn btn-primary" onclick="toast('已导出当前筛选结果（示例）')">导出</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="filter">
+      <div class="field-inline"><label>场区</label>
+        <select><option>全部场区</option><option>一场</option><option>二场</option><option>三场</option><option>五场</option><option>七场</option><option>九场</option></select>
+      </div>
+      <div class="field-inline"><label>告警类型</label>
+        <select><option>全部类型</option><option>环境温度</option><option>饮水量</option><option>死淘异常</option><option>存栏差异</option><option>饲喂记录</option></select>
+      </div>
+      <div class="field-inline"><label>告警等级</label>
+        <select><option>全部等级</option><option>高</option><option>中</option><option>低</option></select>
+      </div>
+      <div class="field-inline"><label>状态</label>
+        <select><option>全部状态</option><option>未处理</option><option>处理中</option><option>已处理</option></select>
+      </div>
+      <div class="field-inline"><label>时间范围</label>
+        <input type="date" value="2026-12-11"> <span class="t-muted">至</span> <input type="date" value="2026-12-18">
+      </div>
+      <div class="field-inline" style="flex-direction:row;gap:8px">
+        <button class="btn btn-primary" onclick="toast('已按条件筛选')">查询</button>
+        <button class="btn" onclick="toast('条件已重置')">重置</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>告警编号</th><th>场区 / 舍号</th><th>类型</th><th>告警内容</th><th>等级</th><th>状态</th><th>处理人</th><th>时间</th><th>操作</th>
+      </tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+    <div class="pager">
+      <span>共 26 条记录，当前显示 1-6 条</span>
+      <div class="pages">
+        <button class="pg">上一页</button>
+        <button class="pg active">1</button>
+        <button class="pg">2</button>
+        <button class="pg">3</button>
+        <button class="pg">下一页</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="proto-note">列表页原型：筛选、状态标签、批量操作、分页均为真实交互位置示意</div>`;
+}
+
+/* ===== 视图：批次台账 ===== */
+function viewBatch(){
+  const rows = [
+    ['PC-2026-1102','三场','12 号舍','2026-11-02','46','育肥','1,180','86.4','2.58','正常'],
+    ['PC-2026-1108','三场','11 号舍','2026-11-08','40','育肥','1,246','82.1','2.71','正常'],
+    ['PC-2026-1115','二场','3 号舍','2026-11-15','33','保育','860','31.5','1.92','关注'],
+    ['PC-2026-1120','七场','1 号舍','2026-11-20','28','保育','742','29.8','2.04','异常'],
+    ['PC-2026-1126','五场','6 号舍','2026-11-26','22','仔猪','1,032','12.6','—','正常'],
+    ['PC-2026-1201','一场','4 号舍','2026-12-01','17','育肥','1,310','65.2','2.63','正常']
+  ];
+  const body = rows.map(r=>{
+    const cls = r[9]==='正常'?'tag-ok':(r[9]==='关注'?'tag-warn':'tag-danger');
+    return `<tr>
+      <td><span class="t-num t-strong">${r[0]}</span></td>
+      <td><span>${r[1]}</span></td>
+      <td><span>${r[2]}</span></td>
+      <td><span class="t-num">${r[3]}</span></td>
+      <td><span class="t-num">${r[4]} 天</span></td>
+      <td><span>${r[5]}</span></td>
+      <td><span class="t-num">${r[6]}</span></td>
+      <td><span class="t-num">${r[7]} kg</span></td>
+      <td><span class="t-num">${r[8]}</span></td>
+      <td><span class="tag ${cls}">${r[9]}</span></td>
+      <td><a class="op" href="javascript:void(0)" onclick="toast('打开批次详情（示例）')">详情</a><a class="op" href="javascript:void(0)" onclick="toast('已导出该批次台账')">导出</a></td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="page-head">
+    <div>
+      <div class="page-title">批次生产台账</div>
+      <div class="page-desc">以批次为主线串起进栏、饲喂、死淘、出栏，指标异常自动标色</div>
+    </div>
+    <div class="page-actions">
+      <button class="btn" onclick="toast('已导出全量台账（示例）')">导出台账</button>
+      <button class="btn btn-primary" onclick="toast('新建批次表单（示例）')">新建批次</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="kpi"><span class="kpi-line"></span><span class="kpi-label">在养批次</span>
+      <div><span class="kpi-value">42</span><span class="kpi-unit">个</span></div>
+      <div class="kpi-foot"><span class="kpi-note">覆盖 6 个场区</span></div></div>
+    <div class="kpi"><span class="kpi-line"></span><span class="kpi-label">平均日龄</span>
+      <div><span class="kpi-value">38</span><span class="kpi-unit">天</span></div>
+      <div class="kpi-foot"><span class="kpi-note">按在养批次加权</span></div></div>
+    <div class="kpi"><span class="kpi-line"></span><span class="kpi-label">指标异常批次</span>
+      <div><span class="kpi-value">3</span><span class="kpi-unit">个</span></div>
+      <div class="kpi-foot"><span class="delta-up">待处理</span><span class="kpi-note">死淘率或料肉比越界</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="filter">
+      <div class="field-inline"><label>场区</label>
+        <select><option>全部场区</option><option>一场</option><option>二场</option><option>三场</option><option>五场</option><option>七场</option></select>
+      </div>
+      <div class="field-inline"><label>猪只阶段</label>
+        <select><option>全部阶段</option><option>仔猪</option><option>保育</option><option>育肥</option><option>种猪</option></select>
+      </div>
+      <div class="field-inline"><label>批次号</label>
+        <input type="text" placeholder="输入批次号搜索">
+      </div>
+      <div class="field-inline" style="flex-direction:row;gap:8px">
+        <button class="btn btn-primary" onclick="toast('已按条件筛选')">查询</button>
+        <button class="btn" onclick="toast('条件已重置')">重置</button>
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th>批次号</th><th>场区</th><th>舍号</th><th>进栏日期</th><th>当前日龄</th><th>阶段</th><th>存栏</th><th>均重</th><th>料肉比</th><th>状态</th><th>操作</th>
+      </tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+    <div class="pager">
+      <span>共 42 个批次，当前显示 1-6 条</span>
+      <div class="pages">
+        <button class="pg">上一页</button>
+        <button class="pg active">1</button>
+        <button class="pg">2</button>
+        <button class="pg">3</button>
+        <button class="pg">下一页</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="proto-note">台账页原型：批次为核心对象，关键生产指标直接进入列表，减少二次点击</div>`;
+}
+
+/* ===== 路由 ===== */
+const views = {
+  dashboard: viewDashboard,
+  register: viewRegister,
+  alarm: viewAlarm,
+  batch: viewBatch
+};
+
+function route(){
+  const key = (location.hash || '#dashboard').replace('#','');
+  const fn = views[key] || views.dashboard;
+  document.getElementById('view').innerHTML = fn();
+
+  const c = crumbMap[key] || crumbMap.dashboard;
+  document.getElementById('crumb').innerHTML =
+    '<span>' + c[0] + '</span><span>/</span><b>' + c[1] + '</b>';
+
+  document.querySelectorAll('#nav a').forEach(a=>{
+    a.classList.toggle('active', a.getAttribute('data-view') === key);
+  });
+
+  if (key === 'register') {
+    const farm = document.getElementById('f_farm');
+    const house = document.getElementById('f_house');
+    const houses = {'一场':['1 号舍','2 号舍','4 号舍'],'二场':['1 号舍','3 号舍'],'三场':['11 号舍','12 号舍'],'五场':['5 号舍','6 号舍'],'七场':['1 号舍','2 号舍'],'九场':['2 号舍']};
+    farm.addEventListener('change', function(){
+      const list = houses[this.value] || [];
+      house.innerHTML = list.length
+        ? '<option value="">请选择舍号</option>' + list.map(h=>'<option>'+h+'</option>').join('')
+        : '<option value="">该场暂无舍位</option>';
+    });
+  }
+  window.scrollTo(0,0);
+}
+
+function submitForm(){
+  const farm = document.getElementById('f_farm');
+  const house = document.getElementById('f_house');
+  const num = document.getElementById('f_num');
+  if(!farm.value){ toast('请选择场区'); farm.focus(); return; }
+  if(!house.value){ toast('请选择舍号'); house.focus(); return; }
+  if(!num.value || Number(num.value) <= 0){ toast('存栏头数需为正整数'); num.focus(); return; }
+  toast('提交成功，已同步至批次台账');
+}
+
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
